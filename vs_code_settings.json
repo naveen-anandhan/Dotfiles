@@ -106,23 +106,19 @@
     },
     {
       "before": ["J"],
-      "commands": ["editor.action.moveLinesDownAction"],
-      "after": ["g", "v"]
+      "commands": ["editor.action.moveLinesDownAction"]
     },
     {
       "before": ["K"],
-      "commands": ["editor.action.moveLinesUpAction"],
-      "after": ["g", "v"]
+      "commands": ["editor.action.moveLinesUpAction"]
     },
     {
       "before": ["<Tab>"],
-      "commands": ["editor.action.indentLines"],
-      "after": ["g", "v"]
+      "after": [">", "g", "v"]
     },
     {
       "before": ["<S-Tab>"],
-      "commands": ["editor.action.outdentLines"],
-      "after": ["g", "v"]
+      "after": ["<", "g", "v"]
     },
     {
       "before": ["d"],

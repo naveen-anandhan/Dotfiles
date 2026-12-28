@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ==============================================================================
-# Complete Neovim, Tmux, Starship, Jupyter Notebook & SQL DBUI Setup Script
+# Complete Neovim, VS Code, Tmux, Starship, Jupyter Notebook & SQL DBUI Setup Script
 # Usage:
 #   chmod +x lazyvim.sh
 #   ./lazyvim.sh
@@ -9,11 +9,11 @@
 
 set -e
 
-echo "🚀 Step 1/8: Updating package repositories and adding Neovim unstable PPA..."
+echo "🚀 Step 1/9: Updating package repositories and adding Neovim unstable PPA..."
 sudo add-apt-repository ppa:neovim-ppa/unstable -y
 sudo apt update
 
-echo "📦 Step 2/8: Installing system packages and developer tools..."
+echo "📦 Step 2/9: Installing system packages and developer tools..."
 sudo apt install -y \
   neovim git curl ripgrep fd-find \
   build-essential unzip \
@@ -21,7 +21,7 @@ sudo apt install -y \
   tmux starship zsh \
   sqlite3 libsqlite3-dev
 
-echo "📁 Step 3/8: Preparing local directories and PATH..."
+echo "📁 Step 3/9: Preparing local directories and PATH..."
 mkdir -p "$HOME/.local/bin"
 mkdir -p "$HOME/.config"
 mkdir -p "$HOME/.config/Code/User"
@@ -50,7 +50,7 @@ if ! command -v sqlite3 &>/dev/null; then
   rm -rf /tmp/sqlite_dl
 fi
 
-echo "🔄 Step 4/8: Cloning or updating Dotfiles..."
+echo "🔄 Step 4/9: Cloning or updating Dotfiles..."
 if [ ! -d "$HOME/Dotfiles" ]; then
   git clone https://github.com/naveen-anandhan/Dotfiles.git "$HOME/Dotfiles"
 else
@@ -58,13 +58,13 @@ else
   git -C "$HOME/Dotfiles" pull || true
 fi
 
-echo "🔗 Step 5/8: Linking configurations..."
+echo "🔗 Step 5/9: Linking configurations..."
 ln -sfn "$HOME/Dotfiles/nvim" "$HOME/.config/nvim"
 ln -sfn "$HOME/Dotfiles/tmux/tmux.conf" "$HOME/.tmux.conf"
 ln -sfn "$HOME/Dotfiles/starship/starship.toml" "$HOME/.config/starship.toml"
 ln -sfn "$HOME/Dotfiles/vs_code_settings.json" "$HOME/.config/Code/User/settings.json"
 
-echo "📓 Step 6/8: Setting up Python & Jupyter Notebook environment..."
+echo "📓 Step 6/9: Setting up Python & Jupyter Notebook environment..."
 pip3 install --user --break-system-packages jupyter_client ipykernel pynvim || pip3 install --user jupyter_client ipykernel pynvim
 python3 -m ipykernel install --user --name python3 --display-name "Python 3"
 
@@ -98,7 +98,7 @@ if [ -f "$HOME/Dotfiles/nvim/IPYNB_GUIDE.md" ]; then
   cp "$HOME/Dotfiles/nvim/IPYNB_GUIDE.md" "$HOME/Documents/Python/README.md"
 fi
 
-echo "🗄️ Step 7/8: Setting up SQL & Database environment..."
+echo "🗄️ Step 7/9: Setting up SQL & Database environment..."
 mkdir -p "$HOME/Documents/sql"
 mkdir -p "$HOME/.local/share/db_ui"
 
@@ -160,7 +160,7 @@ if [ ! -f "$HOME/.local/share/db_ui/connections.json" ]; then
   echo '[{"url": "sqlite:'"$HOME"'/Documents/sql/dev.db", "name": "dev"}]' > "$HOME/.local/share/db_ui/connections.json"
 fi
 
-echo "🪟 Step 8/8: Setting up Tmux, Starship, Fonts, and Neovim plugins..."
+echo "🪟 Step 8/9: Setting up Tmux, Starship, Fonts, and Neovim plugins..."
 # Tmux plugin manager
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
   git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
@@ -223,10 +223,25 @@ fi
 echo "Syncing Neovim plugins via Lazy..."
 nvim --headless "+Lazy! sync" +qa 2>/dev/null || true
 
+echo "💻 Step 9/9: Installing and updating VS Code extensions..."
+if command -v code &>/dev/null; then
+  for ext in \
+    vscodevim.vim \
+    ms-python.python \
+    jdinhlife.gruvbox \
+    entuent.fira-code-nerd-font; do
+    code --install-extension "$ext" || echo "⚠️  Failed to install VS Code extension: $ext"
+  done
+  code --update-extensions || true
+else
+  echo "ℹ️  VS Code CLI ('code') not found. Skipping VS Code extension install."
+fi
+
 echo "---------------------------------------------------------"
 echo "🎉 Setup complete! All tools are installed and configured:"
 echo "---------------------------------------------------------"
 echo "• Neovim version: $(nvim --version | head -n 1)"
+echo "• VS Code:        $(command -v code &>/dev/null && echo 'settings linked & extensions synced' || echo 'settings linked (CLI not found)')"
 echo "• SQLite3:        $(sqlite3 --version 2>/dev/null | cut -d' ' -f1-3 || echo 'installed')"
 echo "• Python Kernel:  $(python3 --version) (registered in Jupyter)"
 echo "• SQL Practice:   ~/Documents/sql/practice.sql"
